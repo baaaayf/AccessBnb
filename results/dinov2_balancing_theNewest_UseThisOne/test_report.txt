@@ -1,0 +1,19 @@
+step_free
+              precision    recall  f1-score   support
+
+           0       0.96      0.92      0.94       118
+           1       0.89      0.95      0.92        77
+
+    accuracy                           0.93       195
+   macro avg       0.93      0.94      0.93       195
+weighted avg       0.94      0.93      0.93       195
+
+grab_bar
+              precision    recall  f1-score   support
+
+           0       0.93      0.97      0.95       264
+           1       0.89      0.77      0.82        82
+
+    accuracy                           0.92       346
+   macro avg       0.91      0.87      0.89       346
+weighted avg       0.92      0.92      0.92       346

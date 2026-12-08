@@ -1,0 +1,27 @@
+{
+  "reference": "AccessBnB_ResNet_UnderSample (1).ipynb",
+  "split_seed": 123,
+  "split_stratify": "step_free with unknown=-1",
+  "negative_ratio": 1.0,
+  "undersampling_seed": 42,
+  "undersampling_helper_sha256": "923307b7702953b9178205b8bd8b6edf845fd6928a60055e5749db8e373778af",
+  "offline_augmentation": "one per grab_bar positive; flip=.5; rotation=8; translation=.05; scale=.95-1.08; brightness=.15; contrast=.15; saturation=.1",
+  "augmented_step_free": "unknown, matching teammate",
+  "online_flip_probability": 0.5,
+  "batch_size": 32,
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "epochs": 40,
+  "scheduler": "ReduceLROnPlateau mode=min factor=.5 patience=2",
+  "loss": "unweighted masked BCE, pooled known decisions per batch",
+  "epoch_selection": "manual, based on validation",
+  "selected_epoch": 2,
+  "backbone": "dinov2_vitl14",
+  "head_hidden_units": [
+    256,
+    128,
+    64
+  ],
+  "torch_version": "2.14.1+cu130"
+}
