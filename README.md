@@ -1,8 +1,66 @@
 ## 1\. The idea and goals of the project.
+Our project started with a challenge wheelchair users face when booking travel: finding an Airbnb that meets their accessibility needs. In one search in Madrid, applying the accessible filter narrowed the results from over 1,000 stays to 3\. Adding accessibility details is a separate step for hosts after they publish a listing, which may help explain why some features go undocumented. 
 
+Our idea is to use deep learning to analyze the photos hosts already upload during listing setup and suggest relevant accessibility tags. Our prototype focuses on **step-free showers and grab bars** and generates a confidence score for each feature. 
+
+The goal is to test how reliably the model can identify these features, reduce the work required from hosts, and help wheelchair users find suitable stays more easily. 
 ## 2\. A brief description of the data you used.
+### **2.1 Task Definition and Annotation Criteria**
+We formulated two independent image-level binary classification tasks:
 
-Data drive link [https\://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPXNyQ/view?usp=sharing](https://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPXNyQ/view?usp=sharing)	
+* **Grab Bar:** Is a grab bar visible in the image?  
+* **Step-free Shower:** Is the shower shown in the image step-free?
+
+Each image could receive two independent labels according to the following annotation criteria:
+
+| Label | Grab Bar | Step-free Shower |
+| ----- | ----- | ----- |
+| 1 (Positive) | A grab bar is visible. | The shower entrance has no raised step or threshold. |
+| 0 (Negative) | No grab bar is visible. | A raised step or threshold is present. |
+| U (Uncertain) | A visible object cannot be reliably identified as a grab bar. | The shower or its entrance is not sufficiently visible to determine whether it is step-free. |
+
+Uncertain and missing labels are excluded from the corresponding binary classification task. An image can therefore contribute to one or both tasks.
+
+### **2.2 Initial Dataset**
+
+We initially used the bathroom subset of [Three datasets: bedroom, bathroom, and kitchen](https://zenodo.org/records/11072632), published on Zenodo. The subset contains 2,000 bathroom images originally sourced from Places365.
+
+Since the original dataset was not specifically designed for accessibility recognition, we manually re-annotated the images according to our task definitions. The images were equally distributed among four team members, with each member responsible for annotating 500 images.
+
+Our initial collection target was at least 500 samples per binary class. However, after completing the initial annotation, we found a significant shortage of positive samples for both accessibility features.
+
+### **2.3 Targeted Dataset Expansion**
+
+To address the shortage of positive samples, we expanded our dataset through three complementary approaches:
+
+* **Public datasets and open data:** Additional images were collected from AccessDB, MMIS, RASSAR, Wikimedia Commons, and Tokyo Metropolitan Government Open Data.  
+* **Web image collection:** Images were collected through manual Google Image searches and AI-assisted web image collection.  
+* **Synthetic image generation:** Additional examples were generated using ComfyUI to supplement underrepresented accessibility features.
+
+The additional images were screened and annotated according to the same task definitions and labeling criteria.
+
+### **2.4 Final Dataset Composition**
+
+Through targeted data collection, we expanded our dataset from 2,000 to 2,815 images, representing an increase of 815 images (40.8%).
+
+| Task | Class | Initial Count | Final Count |
+| ----- | ----- | ----- | ----- |
+| Step-free Shower | Positive | 52 | 515 |
+| Step-free Shower | Negative | 773 | 788 |
+| Grab Bar | Positive | 114 | 525 |
+| Grab Bar | Negative | 1,779 | 1,815 |
+
+The number of positive samples increased approximately 9.9-fold for step-free showers and 4.6-fold for grab bars. As a result, we achieved our collection target of at least 500 samples per binary class.
+
+However, the final dataset remained imbalanced, particularly for grab bar classification. This motivated our subsequent experiments with weighted loss, negative undersampling, and positive data augmentation.
+
+[Download the dataset](https://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPXNyQ/view?usp=sharing)
+
+### **2.5 Dataset Limitations**
+
+The dataset contains images from diverse sources, including residential bathrooms, public accessible facilities, and synthetic images. Differences in environmental context, visual appearance, and image quality may introduce domain bias and affect generalization to real Airbnb listings.
+
+Additionally, image-level classification is limited to observable visual evidence. The absence of an accessibility feature in an image does not necessarily indicate its absence from the entire bathroom, and visual recognition alone cannot verify compliance with accessibility standards.
 
 ## 3\. The structure and organization of the code
 
@@ -219,8 +277,8 @@ The team also worked together on model experimentation, result evaluation, discu
 
 ### **Individual Contributions**
 
-* **Rouling:**   
-* **Yimu:**   
+* **Rouling:** Collected data, crafted the story, developed the solution, and built the demo.  
+* **Yimu:** Frame the question, Annotation rules, Collated data, developed, trained  
 * **Jayson:** Developed, trained, and evaluated the ResNet50 model and documented its implementation.  
 * **Fang:** Developed, trained, and evaluated the DINOv2 model and documented its implementation.
 
