@@ -1,6 +1,6 @@
-## 1\. The idea and goals of the project.(Rouling)
+## 1\. The idea and goals of the project.
 
-## 2\. A brief description of the data you used.(Yimu)
+## 2\. A brief description of the data you used.
 
 Data drive link [https\://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPXNyQ/view?usp=sharing](https://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPXNyQ/view?usp=sharing)	
 
@@ -8,30 +8,33 @@ Data drive link [https\://drive.google.com/file/d/1c9bDblJIfMGY7MUZjiheQiOYBfLPX
 
 ### **ResNet**
 
-The notebook **“AccessBnB\_ResNet\_Balancing.ipynb**” runs the code with the modified ResNet model, including the two additonal heads. The notebook is divided into four parts. 
+The notebook **`AccessBnB\_ResNet\_Balancing.ipynb`** runs the code with the modified ResNet model, including the two additonal heads. The notebook is divided into four parts. 
 
 #### **Part 0 \- Preparing the project**
 
 The model is imported in Part 0, in cell 3\. 
 
+```python
 from torchvision.models import resnet50, ResNet50\_Weights
+```
 
 The model imported is ResNet50. 
 
 #### **Part 1 \- Organizing the data**
 
-To preprocess the data, we needed to restructure the tensor following the structure (3,H,W): 3, referring to the RGB channels; H, W, referring to Height and Width. The Images were normalized with the formula: *x norm \= (x/255 \- mean) /std**.***  The images were resized to 224 x 224\. The values of the mean (0.485, 0.456, 0.406) and std (0.229, 0.224, 0.225) were established in the documentation of the ResNet model.  This preprocessing happens in the document  data\_preparation.py. From it we import AccessBnbDataset. 
+To preprocess the data, we needed to restructure the tensor following the structure (3,H,W): 3, referring to the RGB channels; H, W, referring to Height and Width. The Images were normalized with the formula: *x norm \= (x/255 \- mean) /std**.***  The images were resized to 224 x 224\. The values of the mean (0.485, 0.456, 0.406) and std (0.229, 0.224, 0.225) were established in the documentation of the ResNet model.  This preprocessing happens in the document  `data_preparation.py`. From it we import `AccessBnbDataset`. 
 
-In Cell 4, the data that was labeled as “U” (unknown/undefined) was transformed into NaN.  We split the data into training, validation, and testing sets (70/15/15) in cell 5\.  Later, in Cell 5a, we undersampled the training set using the file undersampling.py, which reduces the number of photos with no accessibility features so the training data is more balanced. 
+In Cell 4, the data that was labeled as “U” (unknown/undefined) was transformed into NaN.  We split the data into training, validation, and testing sets (70/15/15) in cell 5\.  Later, in Cell 5a, we undersampled the training set using the file `undersampling.py`, which reduces the number of photos with no accessibility features so the training data is more balanced. 
 
 After the undersampling, we applied data augmentation to one class in the training set: images with grab bars. Each of these images got one augmented copy, doubling the class from 367 to 734 images. This happens in Cell 5a-2:
 
+```python
 augment \= T.Compose(\[  
    T.RandomHorizontalFlip(p=0.5),  
    T.RandomAffine(degrees=8, translate=(0.05, 0.05), scale=(0.95, 1.08)),  
    T.ColorJitter(brightness=0.15, contrast=0.15, saturation=0.1),  
 \])
-
+```
 We changed: angle, position, flip, scale, light and color.  
 
 During that part of the code, we imported matplotlib.pyplot library to visualize the data figures. We needed to be sure that the data was balanced and distributed before running the model. Cells like 5b, and 5c serve that function. 
@@ -42,10 +45,11 @@ During that part of the code, we imported matplotlib.pyplot library to visualize
 
 The model was modified in Cell 6\. We replaced ResNet-50's last layer (the one that classified the 1,000 ImageNet categories) with two heads, each a dense layer. Both heads receive the 2,048-value feature vector produced by ResNet, and each one outputs a single score for one feature: step free and grab bar.
 
+```python
 self.step\_free\_head \= nn.Linear(n\_features, 1) \# dense layer: 2048 features \-\> 1 score (binary 0/1)
 
 self.grab\_bar\_head \= nn.Linear(n\_features, 1)\# dense layer: 2048 features \-\> 1 score (binary 0/1)
-
+```
 #### **Part 3 \- Train and evaluate** 
 
 In Cell 8, we define the training loop: We used the Adam optimizer, we set the training runs for 40 epochs with the goal to map an overfitting (if any), and we defined the learning rate to halve when the validation loss stops improving after 2 epochs. The best model is saved. 
